@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Вавилонская библиотека</title>
+    <style>
+        body {
+            background: #2b2b1f;
+            color: #ece4c9;
+            font-family: 'Courier New', monospace;
+            padding: 20px;
+        }
+        .hexagon {
+            background: #3a3a2a;
+            border: 2px solid #c9b16b;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .coordinates {
+            font-size: 1.2em;
+            background: #1e1e14;
+            padding: 10px;
+            border-radius: 8px;
+        }
+        .page-text {
+            background: #fffef0;
+            color: #2a2a1a;
+            padding: 20px;
+            border-radius: 10px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+        .nav-buttons {
+            margin: 20px 0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .nav-buttons a, .nav-buttons button {
+            background: #5a4a2a;
+            color: #f0e6c5;
+            padding: 8px 15px;
+            text-decoration: none;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        .nav-buttons a:hover, .nav-buttons button:hover {
+            background: #7a6230;
+        }
+        .search-form {
+            margin-top: 20px;
+            background: #2a2a1c;
+            padding: 15px;
+            border-radius: 10px;
+        }
+        input, button {
+            background: #f0e6c5;
+            color: #2a2a1a;
+            border: none;
+            padding: 8px;
+            border-radius: 5px;
+        }
+        button {
+            background: #c9b16b;
+            cursor: pointer;
+        }
+        .link {
+            margin-top: 10px;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="hexagon">
+        <h1>📖 Вавилонская библиотека</h1>
+        <div class="coordinates">
+            🧱 Шестигранник: {{ hex }} | Стена: {{ wall }} | Полка: {{ shelf }} | Книга: {{ book }} | Страница: {{ page }}
+            {% if prefix %}
+                <br>🔍 Показана страница, начинающаяся с: <em>{{ prefix }}</em>
+            {% endif %}
+        </div>
+
+        <div class="nav-buttons">
+            <a href="{{ url_for('page', hex=hex, wall=wall, shelf=shelf, book=book, page=page+1) }}">➡️ Следующая страница</a>
+            <a href="{{ url_for('page', hex=hex, wall=wall, shelf=shelf, book=book, page=page-1 if page>0 else 0) }}">⬅️ Предыдущая страница</a>
+            <a href="{{ url_for('page', hex=hex, wall=wall, shelf=shelf+1, book=book, page=page) }}">📚 Следующая полка</a>
+            <a href="{{ url_for('page', hex=hex, wall=wall, shelf=shelf-1 if shelf>0 else 0, book=book, page=page) }}">📚 Предыдущая полка</a>
+            <a href="{{ url_for('page', hex=hex, wall=wall, shelf=shelf, book=book+1, page=page) }}">📖 Следующая книга</a>
+            <a href="{{ url_for('page', hex=hex, wall=wall, shelf=shelf, book=book-1 if book>0 else 0, page=page) }}">📖 Предыдущая книга</a>
+            <a href="{{ url_for('index') }}">🎲 Случайная страница</a>
+        </div>
+
+        <div class="page-text">
+            {% for line in lines %}
+                {{ line }}<br>
+            {% endfor %}
+        </div>
+
+        <div class="link">
+            🔗 Ссылка на эту страницу: <code>{{ url_for('page', hex=hex, wall=wall, shelf=shelf, book=book, page=page, _external=True) }}</code>
+        </div>
+
+        <div class="search-form">
+            <form action="/search" method="post">
+                <label>Найти фразу (русские буквы, пробел, , .): </label>
+                <input type="text" name="phrase" size="50" required>
+                <button type="submit">🔍 Искать</button>
+            </form>
+            <small>Библиотека покажет страницу, которая начинается с этой фразы.</small>
+        </div>
+    </div>
+</body>
+</html>
